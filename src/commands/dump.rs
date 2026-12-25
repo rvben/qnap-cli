@@ -197,15 +197,15 @@ mod tests {
         let xml = "<serial_number>ABC123</serial_number>\
                    <hostname><![CDATA[MYNAS]]></hostname>\
                    <server_name><![CDATA[MYNAS]]></server_name>\
-                   <eth_ip1>192.168.1.50</eth_ip1>\
-                   <dns1>192.168.1.1</dns1>\
-                   <DNS_LIST><![CDATA[10.10.30.1]]></DNS_LIST>";
+                   <eth_ip1>192.0.2.50</eth_ip1>\
+                   <dns1>192.0.2.1</dns1>\
+                   <DNS_LIST><![CDATA[203.0.113.1]]></DNS_LIST>";
         let result = anonymize_xml(xml);
         assert!(!result.contains("ABC123"));
         assert!(!result.contains("MYNAS"));
-        assert!(!result.contains("192.168.1.50"));
-        assert!(!result.contains("192.168.1.1"));
-        assert!(!result.contains("10.10.30.1"));
+        assert!(!result.contains("192.0.2.50"));
+        assert!(!result.contains("192.0.2.1"));
+        assert!(!result.contains("203.0.113.1"));
         assert!(result.contains("REDACTED"));
         assert!(result.contains("x.x.x.x"));
     }

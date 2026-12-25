@@ -153,7 +153,7 @@ mod tests {
         <nic_cnt><![CDATA[2]]></nic_cnt>
         <ifname1>eth0</ifname1>
         <dname1>Adapter 1</dname1>
-        <eth_ip1>192.168.1.50</eth_ip1>
+        <eth_ip1>192.0.2.50</eth_ip1>
         <eth_mask1>255.255.255.0</eth_mask1>
         <eth_mac1>aa:bb:cc:dd:ee:ff</eth_mac1>
         <eth_status1>1</eth_status1>
@@ -168,7 +168,7 @@ mod tests {
         <eth_status2>0</eth_status2>
         <eth_max_speed2>1000</eth_max_speed2>
         <dnsInfo>
-            <DNS_LIST><![CDATA[192.168.1.1]]></DNS_LIST>
+            <DNS_LIST><![CDATA[192.0.2.1]]></DNS_LIST>
             <DNS_LIST><![CDATA[8.8.8.8]]></DNS_LIST>
         </dnsInfo>
     </QDocRoot>"#;
@@ -184,7 +184,7 @@ mod tests {
         let nics = parse_nics(FIXTURE);
         assert_eq!(nics[0].name, "eth0");
         assert_eq!(nics[0].status, "up");
-        assert_eq!(nics[0].ip.as_deref(), Some("192.168.1.50"));
+        assert_eq!(nics[0].ip.as_deref(), Some("192.0.2.50"));
         assert_eq!(nics[0].mac.as_deref(), Some("aa:bb:cc:dd:ee:ff"));
         assert_eq!(nics[0].speed_mbps, Some(1000));
         assert_eq!(nics[0].mode.as_deref(), Some("DHCP"));
@@ -201,6 +201,6 @@ mod tests {
     #[test]
     fn parse_dns_entries() {
         let dns = parse_dns(FIXTURE);
-        assert_eq!(dns, vec!["192.168.1.1", "8.8.8.8"]);
+        assert_eq!(dns, vec!["192.0.2.1", "8.8.8.8"]);
     }
 }

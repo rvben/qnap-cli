@@ -174,8 +174,8 @@ mod tests {
     #[test]
     fn test_normalize_host_input_accepts_ip() {
         assert_eq!(
-            normalize_host_input("192.168.1.50").unwrap(),
-            "https://192.168.1.50"
+            normalize_host_input("192.0.2.50").unwrap(),
+            "https://192.0.2.50"
         );
     }
 
