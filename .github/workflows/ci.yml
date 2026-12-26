@@ -23,7 +23,7 @@ jobs:
           components: rustfmt
 
       - name: Check formatting
-        run: cargo fmt --check
+        run: make fmt-check
 
   verify:
     name: Verify (${{ matrix.os }})
@@ -41,12 +41,12 @@ jobs:
 
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
-          tool: cargo-nextest
+          tool: cargo-nextest@0.9.143
       - name: Verify Cargo.lock is up to date
-        run: cargo check --locked
+        run: make check
 
       - name: Run clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: make clippy
 
       - name: Run tests
         run: make test
@@ -64,12 +64,10 @@ jobs:
           targets: aarch64-unknown-linux-gnu
 
       - name: Install Linux ARM cross linker
-        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+        run: make ci-deps-aarch64
 
       - name: Check target build
-        env:
-          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
-        run: cargo check --locked --target aarch64-unknown-linux-gnu
+        run: make check-aarch64
 
   package:
     name: Package Check
@@ -83,10 +81,10 @@ jobs:
           toolchain: 1.100.1  # upd: github-releases rust-lang/rust
           components: rustfmt, clippy
       - name: Verify publishable package
-        run: cargo publish --dry-run --locked
+        run: make package-check
 
       - name: List packaged files
-        run: cargo package --list
+        run: make package-list
 
   coverage:
     name: Coverage
@@ -99,9 +97,9 @@ jobs:
           components: rustfmt, clippy
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
-          tool: cargo-tarpaulin
+          tool: cargo-tarpaulin@0.38.1
       - name: Generate coverage
-        run: cargo tarpaulin --out xml
+        run: make coverage
       - name: Upload to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
@@ -123,19 +121,13 @@ jobs:
         with:
           determinate: false
       - name: Check Nix formatting
-        run: nix fmt -- --check flake.nix nix/*.nix
+        run: make nix-fmt-check
       - name: Evaluate every supported platform without building during evaluation
-        run: nix flake check --all-systems --no-build --no-update-lock-file --option allow-import-from-derivation false
+        run: make nix-eval
       - name: Smoke-test the development shell
-        run: |
-          nix develop --command bash -eu <<'SHELL'
-          cargo --version
-          rustc --version
-          cargo nextest --version
-          test -d "$RUST_SRC_PATH"
-          SHELL
+        run: make nix-shell-smoke
       - name: Build and test the native packages
-        run: nix flake check --print-build-logs --no-update-lock-file
+        run: make nix-check
 
   all-checks-passed:
     name: All checks passed
