@@ -63,7 +63,7 @@ jobs:
           components: rustfmt, clippy
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
-          tool: cargo-nextest
+          tool: cargo-nextest@0.9.143
       - name: Verify Cargo.lock is up to date
         run: cargo check --locked
 
@@ -109,7 +109,7 @@ jobs:
         # cargo-zigbuild instead of maturin on the host.
         shell: bash
         env:
-          BUILD_TOOLS: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && 'cargo-zigbuild ziglang' || 'maturin ziglang' }}
+          BUILD_TOOLS: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && 'cargo-zigbuild==0.24.1 ziglang==0.17.1' || 'maturin==1.14.1 ziglang==0.17.1' }}
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
           VENV_BIN="${RUNNER_TEMP}/build-venv/bin"
@@ -126,6 +126,7 @@ jobs:
           target: aarch64-unknown-linux-gnu
           args: --release --out dist
           manylinux: manylinux_2_28
+          maturin-version: v1.14.1
 
       - name: Build wheel
         if: matrix.target != 'aarch64-unknown-linux-gnu'
@@ -225,7 +226,7 @@ jobs:
         shell: bash
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
-          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin
+          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin==1.14.1
           echo "${RUNNER_TEMP}/build-venv/bin" >> "$GITHUB_PATH"
 
       - name: Build sdist
@@ -290,7 +291,7 @@ jobs:
 
       - name: Test PyPI upload (dry run)
         if: ${{ inputs.dry_run == true && inputs.skip_pypi != true }}
-        run: uvx --from twine==6.2.0 twine check --strict artifacts/wheel-*/*.whl artifacts/sdist/*.tar.gz
+        run: uvx --from twine==7.0.0 twine check --strict artifacts/wheel-*/*.whl artifacts/sdist/*.tar.gz
 
       - name: Skip PyPI publishing
         if: ${{ inputs.skip_pypi == true }}
